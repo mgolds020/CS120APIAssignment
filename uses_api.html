@@ -1,0 +1,76 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        <!-- JQuery Library -->
+        <script src="https://code.jquery.com/jquery-3.7.1.js" 
+                integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" 
+                crossorigin="anonymous"></script>
+        <style>
+            body {
+                background-color: #C0C0C0;
+            }
+
+            #filteredBreeds {
+                width: 100%;
+                display: flex;
+                flex-wrap:wrap;
+            }
+            .dogImage {
+                width: 18%;
+                height: auto;
+                object-fit: contain;
+                margin: 1%;
+            }
+        </style>
+
+    </head>
+    <body>
+        <h1>Dog Breed Images:</h1>
+        <p>Select the breed you want to display, then click the filter button to see images of that breed!</p>
+        <form>
+            <select id="breedList">
+            </select>
+            <button type="button" id="filterBtn">Filter</button>
+        </form>
+        <div id="filteredBreeds"></div>
+        <script>
+            const breedList = [];
+            fetch("https://dog.ceo/api/breeds/list/all")
+                .then(res => res.json())
+                .then(data => {
+                    for (const breed in data.message) {
+                        const types = data.message[breed];
+                        if (types.length > 0) {
+                            types.forEach(type => breedList.push(breed + ", " + type));
+                        } else breedList.push(breed);
+                    }
+                    const breedForm = document.getElementById("breedList");
+                    breedList.forEach((breed) => {
+                        $("#breedList").append("<option>" + breed + "</option>");
+                    })
+
+                    $("#filterBtn").on("click", function() {
+                        const selected = $("#breedList").val();
+
+                        const [breed, subBreed] = selected.split(", ");
+
+                        // conditionally choose endpoint based on if subbreed exists
+                        let apiUrl;
+                        if(subBreed) apiUrl = `https://dog.ceo/api/breed/${breed}/${subBreed}/images`;
+                        else apiUrl = `https://dog.ceo/api/breed/${breed}/images`;
+                        fetch(apiUrl)
+                            .then(res => res.json())
+                            .then(data => {
+                                $("#filteredBreeds").empty();
+                                data.message.forEach(url => {
+                                    $("#filteredBreeds").append(`<img class="dogImage" src="${url}" width="200">`);
+                                });
+                            })
+                            .catch(error => console.log(error));
+                    });
+                })
+                .catch(error => console.log(error))
+            
+        </script>
+    </body>
+</html>
